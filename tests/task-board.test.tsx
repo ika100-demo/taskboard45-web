@@ -121,6 +121,30 @@ describe("create form", () => {
     expect(screen.queryByText(TITLE_MESSAGE)).not.toBeInTheDocument();
   });
 
+  it("AC-001.5 accepts a 200 character title padded with whitespace", async () => {
+    const title = "x".repeat(200);
+    fetchMock.mockResolvedValue(json({ id: "9", title, due_date: null }, 201));
+    board();
+
+    fill(`  ${title}  `);
+    submit();
+
+    await waitFor(() => expect(postCalls()).toHaveLength(1));
+    expect(screen.queryByText(TITLE_MESSAGE)).not.toBeInTheDocument();
+  });
+
+  it("AC-001.5 rejects a 201 character title padded with whitespace", async () => {
+    const createTask = vi.fn();
+    board(createTask);
+
+    fill(`  ${"x".repeat(201)}  `);
+    submit();
+
+    expect(await screen.findByText(TITLE_MESSAGE)).toBeInTheDocument();
+    expect(createTask).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("AC-001.5 shows the same message at the title field when the API answers 422 naming title", async () => {
     fetchMock.mockResolvedValue(
       json({ detail: [{ loc: ["body", "title"], type: "string_too_short", msg: "String should have at least 1 character" }] }, 422),
