@@ -24,8 +24,10 @@ afterEach(() => {
 describe("listTasks", () => {
   it("returns tasks in order and sends the exact request", async () => {
     const tasks = [task, { id: "2", title: "b", due_date: "2026-01-02" }];
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
     fetchMock.mockReturnValue(json(200, tasks));
     expect(await listTasks()).toEqual({ ok: true, tasks });
+    expect(timeoutSpy).toHaveBeenCalledWith(5000);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("http://api/tasks");
     expect(init.cache).toBe("no-store");
@@ -77,8 +79,10 @@ describe("listTasks", () => {
 
 describe("createTask", () => {
   it("posts the exact request and returns the task on 201", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
     fetchMock.mockReturnValue(json(201, task));
     expect(await createTask(input)).toEqual({ ok: true, task });
+    expect(timeoutSpy).toHaveBeenCalledWith(5000);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("http://api/tasks");

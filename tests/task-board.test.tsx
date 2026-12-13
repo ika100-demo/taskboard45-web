@@ -188,6 +188,7 @@ describe("create form", () => {
   });
 
   it("AC-001.7 does not send the POST a second time after a failure", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
     fetchMock.mockResolvedValue(json({ detail: "Task storage unavailable" }, 503));
     board();
 
@@ -196,6 +197,7 @@ describe("create form", () => {
 
     await screen.findByText(SAVE_MESSAGE);
     expect(postCalls()).toHaveLength(1);
+    expect(timeoutSpy).toHaveBeenCalledWith(5000);
     const init = postCalls()[0][1] as RequestInit;
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });

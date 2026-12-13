@@ -98,8 +98,10 @@ describe("start page load failures", () => {
   });
 
   it("AC-001.6 gives the call a timeout signal", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
     fetchMock.mockResolvedValue(json([]));
     await renderPage();
+    expect(timeoutSpy).toHaveBeenCalledWith(5000);
     const init = fetchMock.mock.calls[0][1] as RequestInit;
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
